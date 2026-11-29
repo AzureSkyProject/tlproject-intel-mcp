@@ -34,6 +34,24 @@ Give any LLM instant, structured market intelligence on **Shopify stores**, **Wo
 
 ## Instant Quickstart (Zero API Keys Required)
 
+### Option A — Zero-Install Hosted Remote MCP (Streamable HTTP)
+
+Connect Claude.ai, ChatGPT Connectors, Cursor, Windsurf, Cline, or VS Code directly to our hosted Cloudflare Workers endpoint — **no Node.js, Docker, or API key required**:
+
+- **Remote MCP Endpoint**: `https://mcp.tlprojectlab.xyz/mcp` (Streamable HTTP · `15 free tool calls/hour per IP`, 30-min edge cache)
+
+```json
+{
+  "mcpServers": {
+    "tlproject-intel": {
+      "url": "https://mcp.tlprojectlab.xyz/mcp"
+    }
+  }
+}
+```
+
+### Option B — Local Stdio MCP (`npx` / Docker)
+
 ### 1. Claude Desktop (`claude_desktop_config.json`)
 
 Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):

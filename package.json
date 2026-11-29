@@ -1,7 +1,7 @@
 {
   "name": "tlproject-intel-mcp",
   "mcpName": "io.github.AzureSkyProject/tlproject-intel-mcp",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Zero-config E-Commerce, Technical SEO, Tech Stack & Chrome Web Store Intelligence MCP Server for Claude Desktop, Cursor, Windsurf, Cline & AI Agents.",
   "type": "module",
   "license": "MIT",
