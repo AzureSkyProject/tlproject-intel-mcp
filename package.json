@@ -1,0 +1,48 @@
+{
+  "name": "tlproject-intel-mcp",
+  "version": "1.0.0",
+  "description": "Zero-config E-Commerce, Technical SEO, Tech Stack & Chrome Web Store Intelligence MCP Server for Claude Desktop, Cursor, Windsurf, Cline & AI Agents.",
+  "type": "module",
+  "license": "MIT",
+  "author": "TLProject Lab <hello@tlprojectlab.xyz> (https://tlprojectlab.xyz)",
+  "main": "./src/server.js",
+  "bin": {
+    "tlproject-intel-mcp": "./src/cli.js"
+  },
+  "exports": {
+    ".": "./src/server.js",
+    "./backends": "./src/backends.js"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE",
+    "server.json",
+    "glama.json",
+    "smithery.yaml"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "shopify",
+    "woocommerce",
+    "seo",
+    "tech-stack",
+    "chrome-web-store",
+    "ecommerce-intelligence",
+    "apify",
+    "rapidapi",
+    "zyla"
+  ],
+  "repository": "https://github.com/AzureSkyProject/tlproject-intel-mcp",
+  "homepage": "https://tlprojectlab.xyz/tools/",
+  "bugs": "https://github.com/AzureSkyProject/tlproject-intel-mcp/issues",
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test test/test-mcp.mjs",
+    "self-test": "node src/cli.js --self-test"
+  }
+}

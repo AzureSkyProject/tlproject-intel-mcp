@@ -1,0 +1,72 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AzureSkyProject/tlproject-intel-mcp",
+  "title": "TLProject Lab E-Commerce & Website Intelligence MCP",
+  "description": "Zero-config Shopify, WooCommerce, SEO/tech-stack & Chrome Web Store intelligence MCP server.",
+  "version": "1.0.0",
+  "websiteUrl": "https://tlprojectlab.xyz/tools/",
+  "repository": {
+    "url": "https://github.com/AzureSkyProject/tlproject-intel-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "tlproject-intel-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "APIFY_TOKEN",
+          "description": "Optional. Apify API token to run TLProject Lab Pay-Per-Event Actors (kinonotabi/*) with no hourly demo cap.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "RAPIDAPI_KEY",
+          "description": "Optional. RapidAPI key to call TLProject Lab Shopify, WooCommerce, SEO & Chrome Web Store intelligence APIs.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ZYLA_API_KEY",
+          "description": "Optional. Zyla API Hub Bearer key to call TLProject Lab Zyla APIs (#15723, #15725, #15729, #15730).",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "TLP_BACKEND",
+          "description": "Optional explicit backend override: apify, zyla, rapidapi, or demo (defaults to auto-detect, falling back to free trial demo mode).",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "demo"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "zeroConfigFreeTrial": "15 free lookups/hour per IP via https://tlp-intel-api.reviewradar-21ed95.workers.dev/public/demo",
+      "tools": [
+        {
+          "name": "analyze_shopify_store",
+          "description": "Detect Shopify/Plus status, active theme, 60+ apps & ad pixels, catalog pricing distribution, stock/discount rates, sitemap SKU count, and public social links."
+        },
+        {
+          "name": "analyze_woocommerce_store",
+          "description": "Detect WordPress/WooCommerce versions, active theme, 78+ plugins & raw slugs, Store API pricing stats, stock health, and sitemap SKU count."
+        },
+        {
+          "name": "audit_website_seo_tech",
+          "description": "Deterministic 0-100 technical SEO score, meta/OG/headings, JSON-LD types, 92+ tech stack fingerprints, security headers, robots.txt/sitemap.xml diagnostics, and public leads."
+        },
+        {
+          "name": "analyze_chrome_extension",
+          "description": "Chrome Web Store exact install count, rating, version, Manifest V2/V3 & permissions, Clone Opportunity Score, and optional public user reviews."
+        }
+      ]
+    }
+  }
+}

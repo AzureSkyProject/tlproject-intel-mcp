@@ -1,0 +1,43 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+build:
+  dockerfile: Dockerfile
+  dockerBuildPath: .
+
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    description: "Zero-config out of the box (15 free demo lookups/hour per IP). Provide any optional API key below to unlock production quotas."
+    properties:
+      apifyToken:
+        type: string
+        description: "Optional Apify API token for pay-per-event runs via kinonotabi/* Actors (https://apify.com/kinonotabi)."
+      rapidApiKey:
+        type: string
+        description: "Optional RapidAPI key for TLProject Lab RapidAPI Hub listings."
+      zylaApiKey:
+        type: string
+        description: "Optional Zyla API Hub Bearer key for TLProject Lab Zyla APIs."
+      tlpBackend:
+        type: string
+        enum:
+          - demo
+          - apify
+          - rapidapi
+          - zyla
+        description: "Optional explicit backend override. Leave empty for automatic selection."
+    required: []
+  commandFunction: |-
+    (config) => {
+      const env = {};
+      if (config && config.apifyToken) env.APIFY_TOKEN = String(config.apifyToken);
+      if (config && config.rapidApiKey) env.RAPIDAPI_KEY = String(config.rapidApiKey);
+      if (config && config.zylaApiKey) env.ZYLA_API_KEY = String(config.zylaApiKey);
+      if (config && config.tlpBackend) env.TLP_BACKEND = String(config.tlpBackend);
+      return {
+        command: 'node',
+        args: ['src/cli.js'],
+        env
+      };
+    }
+  exampleConfig: {}
