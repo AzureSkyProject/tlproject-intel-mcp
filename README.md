@@ -4,7 +4,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-339933.svg)](package.json)
 [![MCP 2024-11-05](https://img.shields.io/badge/MCP-2024--11--05-6f42c1.svg)](server.json)
-[![Glama MCP Directory](https://img.shields.io/badge/Glama-MCP%20Directory-0f172a.svg)](https://glama.ai/mcp/servers)
+[![AzureSkyProject/tlproject-intel-mcp MCP server](https://glama.ai/mcp/servers/AzureSkyProject/tlproject-intel-mcp/badges/score.svg)](https://glama.ai/mcp/servers/AzureSkyProject/tlproject-intel-mcp)
 
 **Zero-config E-Commerce & Website Intelligence MCP Server for Claude Desktop, Cursor, Windsurf, Cline & AI Agents.**
 
