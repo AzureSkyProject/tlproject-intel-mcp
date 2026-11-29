@@ -6,6 +6,7 @@ LABEL org.opencontainers.image.description="Zero-config E-Commerce, SEO, Tech St
 LABEL org.opencontainers.image.url="https://tlprojectlab.xyz/tools/"
 LABEL org.opencontainers.image.source="https://github.com/AzureSkyProject/tlproject-intel-mcp"
 LABEL org.opencontainers.image.licenses="MIT"
+LABEL io.modelcontextprotocol.server.name="io.github.AzureSkyProject/tlproject-intel-mcp"
 
 WORKDIR /app
 

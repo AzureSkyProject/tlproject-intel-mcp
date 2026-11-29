@@ -12,7 +12,7 @@
  */
 
 export const PACKAGE_NAME = 'tlproject-intel-mcp';
-export const PACKAGE_VERSION = '1.0.0';
+export const PACKAGE_VERSION = '1.0.1';
 
 export const DEMO_BASE_URL = 'https://tlp-intel-api.reviewradar-21ed95.workers.dev';
 export const APIFY_BASE_URL = 'https://api.apify.com/v2';

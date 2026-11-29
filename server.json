@@ -3,7 +3,7 @@
   "name": "io.github.AzureSkyProject/tlproject-intel-mcp",
   "title": "TLProject Lab E-Commerce & Website Intelligence MCP",
   "description": "Zero-config Shopify, WooCommerce, SEO/tech-stack & Chrome Web Store intelligence MCP server.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://tlprojectlab.xyz/tools/",
   "repository": {
     "url": "https://github.com/AzureSkyProject/tlproject-intel-mcp",
@@ -11,9 +11,8 @@
   },
   "packages": [
     {
-      "registryType": "npm",
-      "identifier": "tlproject-intel-mcp",
-      "version": "1.0.0",
+      "registryType": "oci",
+      "identifier": "ghcr.io/azureskyproject/tlproject-intel-mcp:1.0.1",
       "transport": {
         "type": "stdio"
       },
