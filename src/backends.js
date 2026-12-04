@@ -12,7 +12,7 @@
  */
 
 export const PACKAGE_NAME = 'tlproject-intel-mcp';
-export const PACKAGE_VERSION = '1.1.0';
+export const PACKAGE_VERSION = '1.2.0';
 
 export const DEMO_BASE_URL = 'https://tlp-intel-api.reviewradar-21ed95.workers.dev';
 export const APIFY_BASE_URL = 'https://api.apify.com/v2';
@@ -28,6 +28,7 @@ export const UPGRADE_LINKS = Object.freeze({
     analyze_woocommerce_store: 'https://apify.com/kinonotabi/woo-store-intel',
     audit_website_seo_tech: 'https://apify.com/kinonotabi/site-seo-tech-intel',
     analyze_chrome_extension: 'https://apify.com/kinonotabi/cws-extension-intel',
+    audit_gmc_compliance: 'https://apify.com/kinonotabi/gmc-compliance-intel',
   },
   rapidapiListings: {
     analyze_shopify_store:
@@ -38,6 +39,8 @@ export const UPGRADE_LINKS = Object.freeze({
       'https://rapidapi.com/%E5%87%89%E5%A4%8F/api/website-seo-tech-stack-and-public-leads-audit',
     analyze_chrome_extension:
       'https://rapidapi.com/%E5%87%89%E5%A4%8F/api/chrome-web-store-extension-and-review-intelligence',
+    audit_gmc_compliance:
+      'https://rapidapi.com/%E5%87%89%E5%A4%8F/api/gmc-compliance-and-suspension-audit',
   },
   zylaListings: {
     analyze_shopify_store:
@@ -48,6 +51,8 @@ export const UPGRADE_LINKS = Object.freeze({
       'https://zylalabs.com/api-marketplace/other/website+seo+tech+stack+and+leads+audit+api/15729',
     analyze_chrome_extension:
       'https://zylalabs.com/api-marketplace/other/chrome+extension+store+and+review+intelligence+api/15725',
+    audit_gmc_compliance:
+      'https://zylalabs.com/api-marketplace/other/gmc+compliance+and+suspension+audit+api/15843',
   },
 });
 
@@ -56,6 +61,7 @@ const DEFAULT_RAPIDAPI_HOSTS = Object.freeze({
   analyze_woocommerce_store: 'woocommerce-store-tech-stack-and-pricing-intelligence.p.rapidapi.com',
   audit_website_seo_tech: 'website-seo-tech-stack-and-public-leads-audit.p.rapidapi.com',
   analyze_chrome_extension: 'chrome-web-store-extension-and-review-intelligence.p.rapidapi.com',
+  audit_gmc_compliance: 'gmc-compliance-and-suspension-audit.p.rapidapi.com',
 });
 
 const DEFAULT_APIFY_SLUGS = Object.freeze({
@@ -63,6 +69,7 @@ const DEFAULT_APIFY_SLUGS = Object.freeze({
   analyze_woocommerce_store: 'woo-store-intel',
   audit_website_seo_tech: 'site-seo-tech-intel',
   analyze_chrome_extension: 'cws-extension-intel',
+  audit_gmc_compliance: 'gmc-compliance-intel',
 });
 
 const DEMO_TOOL_SLUGS = Object.freeze({
@@ -70,6 +77,7 @@ const DEMO_TOOL_SLUGS = Object.freeze({
   analyze_woocommerce_store: 'woo',
   audit_website_seo_tech: 'site',
   analyze_chrome_extension: 'cws',
+  audit_gmc_compliance: 'gmc',
 });
 
 export class ValidationError extends Error {
@@ -167,6 +175,14 @@ export function normalizeToolArgs(toolName, rawArgs) {
         args.includeReviews !== undefined && args.includeReviews !== null && args.includeReviews !== '';
       const includeReviews = parseOptionalBool(args.includeReviews, false, 'includeReviews');
       return { idOrUrl, includeReviews, _explicit: { includeReviews: hasExplicitReviews } };
+    }
+
+    case 'audit_gmc_compliance': {
+      const url = typeof args.url === 'string' ? args.url.trim() : '';
+      if (!url) {
+        throw new ValidationError(`Missing required argument "url" for ${toolName} (e.g. "allbirds.com").`);
+      }
+      return { url };
     }
 
     default:
@@ -351,6 +367,11 @@ function buildApifyRequest(toolName, args, env) {
         maxReviewsPerExtension: 10,
       };
       break;
+    case 'audit_gmc_compliance':
+      body = {
+        urls: [args.url],
+      };
+      break;
     default:
       throw new ValidationError(`Unsupported tool: ${toolName}`);
   }
@@ -397,13 +418,15 @@ function buildZylaRequest(toolName, args, env) {
     analyze_woocommerce_store: cleanEnvString(env.ZYLA_ENDPOINT_WOO),
     audit_website_seo_tech: cleanEnvString(env.ZYLA_ENDPOINT_SITE),
     analyze_chrome_extension: cleanEnvString(env.ZYLA_ENDPOINT_CWS),
+    audit_gmc_compliance: cleanEnvString(env.ZYLA_ENDPOINT_GMC),
   };
 
   const defaultEndpoints = {
     analyze_shopify_store: `${base}/15723/shopify+store+tech+stack+and+pricing+api/analyze+shopify+store`,
-    analyze_woocommerce_store: `${base}/15730/woocommerce+store+tech+stack+and+pricing+api/analyze+woocommerce+store`,
-    audit_website_seo_tech: `${base}/15729/website+seo+tech+stack+and+leads+audit+api/audit+website+seo+and+tech+stack`,
+    analyze_woocommerce_store: `${base}/15730/woocommerce+store+tech+stack+and+pricing+api/42733/analyze+woocommerce+store`,
+    audit_website_seo_tech: `${base}/15729/website+seo+tech+stack+and+leads+audit+api/42734/audit+website+seo+and+tech+stack`,
     analyze_chrome_extension: `${base}/15725/chrome+extension+store+and+review+intelligence+api/get+extension+details+and+manifest`,
+    audit_gmc_compliance: `${base}/15843/gmc+compliance+and+suspension+audit+api/43714/audit+store+for+gmc+compliance`,
   };
 
   const endpoint = endpointOverrides[toolName] || defaultEndpoints[toolName];
@@ -423,6 +446,9 @@ function buildZylaRequest(toolName, args, env) {
     case 'analyze_chrome_extension':
       qs.set('id', args.idOrUrl);
       qs.set('includeReviews', String(args.includeReviews));
+      break;
+    case 'audit_gmc_compliance':
+      qs.set('url', args.url);
       break;
     default:
       throw new ValidationError(`Unsupported tool: ${toolName}`);
@@ -448,6 +474,7 @@ function buildRapidApiRequest(toolName, args, env) {
     analyze_woocommerce_store: cleanEnvString(env.RAPIDAPI_HOST_WOO),
     audit_website_seo_tech: cleanEnvString(env.RAPIDAPI_HOST_SITE),
     analyze_chrome_extension: cleanEnvString(env.RAPIDAPI_HOST_CWS),
+    audit_gmc_compliance: cleanEnvString(env.RAPIDAPI_HOST_GMC),
   };
 
   const host = hostOverrides[toolName] || DEFAULT_RAPIDAPI_HOSTS[toolName];
@@ -476,6 +503,10 @@ function buildRapidApiRequest(toolName, args, env) {
       path = '/v1/cws/extension';
       qs.set('id', args.idOrUrl);
       qs.set('includeReviews', String(args.includeReviews));
+      break;
+    case 'audit_gmc_compliance':
+      path = '/v1/gmc/audit';
+      qs.set('url', args.url);
       break;
     default:
       throw new ValidationError(`Unsupported tool: ${toolName}`);

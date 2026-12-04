@@ -5,10 +5,11 @@
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-339933.svg)](package.json)
 [![MCP 2024-11-05](https://img.shields.io/badge/MCP-2024--11--05-6f42c1.svg)](server.json)
 [![AzureSkyProject/tlproject-intel-mcp MCP server](https://glama.ai/mcp/servers/AzureSkyProject/tlproject-intel-mcp/badges/score.svg)](https://glama.ai/mcp/servers/AzureSkyProject/tlproject-intel-mcp)
+[![TLProject Intel MCP connector](https://glama.ai/mcp/connectors/io.github.AzureSkyProject/tlproject-intel-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.AzureSkyProject/tlproject-intel-mcp)
 
-**Zero-config E-Commerce & Website Intelligence MCP Server for Claude Desktop, Cursor, Windsurf, Cline & AI Agents.**
+**Zero-config E-Commerce, Technical SEO, Google Merchant Center (GMC) Compliance & Chrome Web Store Intelligence MCP Server for Claude Desktop, Cursor, Windsurf, Cline & AI Agents.**
 
-Give any LLM instant, structured market intelligence on **Shopify stores**, **WooCommerce stores**, **technical SEO & 92+ website tech stacks**, and **Chrome Web Store extensions** — with **zero external npm dependencies** and **zero API keys required to start**.
+Give any LLM instant, structured market intelligence on **Shopify stores**, **WooCommerce stores**, **technical SEO & 92+ website tech stacks**, **Google Merchant Center (GMC) Misrepresentation & Shopping Feed readiness**, and **Chrome Web Store extensions** — with **zero external npm dependencies** and **zero API keys required to start**.
 
 ---
 
@@ -21,7 +22,7 @@ Give any LLM instant, structured market intelligence on **Shopify stores**, **Wo
 
 ---
 
-## Exposed MCP Tools (4)
+## Exposed MCP Tools (5)
 
 | Tool | Required Arg | Optional Args | What It Returns |
 | :--- | :--- | :--- | :--- |
@@ -29,6 +30,7 @@ Give any LLM instant, structured market intelligence on **Shopify stores**, **Wo
 | `analyze_woocommerce_store` | `url` | `maxProducts` (0–250, default `25`) | WordPress & WooCommerce versions, active child/parent theme, **78+ curated plugins + raw `/wp-content/plugins/` slugs**, Store API multi-currency pricing distribution, stock health, on-sale rate, and sitemap SKU estimate. |
 | `audit_website_seo_tech` | `url` | `checkRobotsAndSitemap` (default `true`) | Deterministic **0–100 technical SEO score** & grade, meta/OpenGraph/Twitter tags, heading hierarchy, JSON-LD schema types, **92+ tech stack fingerprints**, HTTP security headers, `robots.txt`/`sitemap.xml` diagnostics, and public business leads. |
 | `analyze_chrome_extension` | `idOrUrl` | `includeReviews` (default `false`) | Chrome Web Store **exact user count**, floating-point rating, version, parsed `manifest.json` (Manifest V2 vs V3, permissions, host access, side panel), related competitors, deterministic **0–100 Clone Opportunity Score**, and optional public user reviews. |
+| `audit_gmc_compliance` | `url` | *(none)* | **20-point deterministic Google Merchant Center (GMC) Misrepresentation & Shopping Feed readiness scanner** across 4 weighted pillars: boolean merchant identity signals (**zero PII leakage**), all 4 mandatory shopping policies (Refund, Shipping, Privacy, Terms), live Product/Offer JSON-LD vs. catalog feed price/currency/stock parity, `Storebot-Google` & `Googlebot-Image` crawlability, 0–100 score, suspension risk tier, and a P0–P3 pre-appeal checklist. |
 
 ---
 
@@ -108,6 +110,26 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
 
 ---
 
+## Verify with MCP Inspector
+
+Test all 5 tools interactively in the official [MCP Inspector](https://github.com/modelcontextprotocol/inspector) before wiring up your IDE or agent:
+
+```bash
+# Inspect the local stdio MCP server interactively (zero API keys required)
+npx @modelcontextprotocol/inspector npx -y github:AzureSkyProject/tlproject-intel-mcp
+```
+
+Or verify the hosted Streamable HTTP Remote MCP endpoint (`https://mcp.tlprojectlab.xyz/mcp`) in one command:
+
+```bash
+curl -sS -X POST https://mcp.tlprojectlab.xyz/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"1.2.0"}}}'
+```
+
+---
+
 ## 1-Line Upgrade for Production Quotas
 
 When you outgrow the built-in **15 free lookups/hour** demo mode, add **any one** of these environment variables to your MCP config's `"env"` block — no code changes needed:
@@ -141,7 +163,7 @@ You can also force a specific provider with `TLP_BACKEND=apify|zyla|rapidapi|dem
 
 ## Direct Hosted Remote MCP Options (No Local Process)
 
-Prefer connecting your AI agent directly to a hosted remote MCP endpoint? All 4 engines are also available natively on **Apify MCP** and **Zyla MCP**:
+Prefer connecting your AI agent directly to a hosted remote MCP endpoint? All 5 engines are also available natively on **Apify MCP** and **Zyla MCP**:
 
 ### Direct Hosted Apify MCP (`https://mcp.apify.com`)
 
@@ -149,7 +171,7 @@ Prefer connecting your AI agent directly to a hosted remote MCP endpoint? All 4 
 {
   "mcpServers": {
     "apify-tlproject-intel": {
-      "url": "https://mcp.apify.com/?actors=kinonotabi/shopify-store-intel,kinonotabi/woo-store-intel,kinonotabi/site-seo-tech-intel,kinonotabi/cws-extension-intel",
+      "url": "https://mcp.apify.com/?actors=kinonotabi/shopify-store-intel,kinonotabi/woo-store-intel,kinonotabi/site-seo-tech-intel,kinonotabi/cws-extension-intel,kinonotabi/gmc-compliance-intel",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_TOKEN"
       }
@@ -160,7 +182,7 @@ Prefer connecting your AI agent directly to a hosted remote MCP endpoint? All 4 
 
 ### Direct Hosted Zyla MCP
 
-Subscribe to any of our live Zyla APIs (`#15725`, `#15730`, `#15729`, `#15723`) and connect via Zyla API Hub's native MCP server configuration in your Zyla dashboard using your `ZYLA_API_KEY` (`Authorization: Bearer YOUR_ZYLA_API_KEY`). If your Zyla account assigns custom numeric endpoint URLs, you can also pass them to this local MCP server via `ZYLA_ENDPOINT_SHOPIFY`, `ZYLA_ENDPOINT_WOO`, `ZYLA_ENDPOINT_SITE`, and `ZYLA_ENDPOINT_CWS`.
+Subscribe to any of our live Zyla APIs (`#15725`, `#15730`, `#15729`, `#15723`, `#15843`) and connect via Zyla API Hub's native MCP server configuration in your Zyla dashboard using your `ZYLA_API_KEY` (`Authorization: Bearer YOUR_ZYLA_API_KEY`). If your Zyla account assigns custom numeric endpoint URLs, you can also pass them to this local MCP server via `ZYLA_ENDPOINT_SHOPIFY`, `ZYLA_ENDPOINT_WOO`, `ZYLA_ENDPOINT_SITE`, `ZYLA_ENDPOINT_CWS`, and `ZYLA_ENDPOINT_GMC`.
 
 ---
 
@@ -257,6 +279,47 @@ Subscribe to any of our live Zyla APIs (`#15725`, `#15730`, `#15729`, `#15723`) 
 }
 ```
 
+### `audit_gmc_compliance` (`{ "url": "allbirds.com" }`)
+
+```json
+{
+  "ok": true,
+  "domain": "allbirds.com",
+  "platform": "shopify",
+  "gmcReadinessScore": 96,
+  "grade": "A",
+  "suspensionRisk": "LOW",
+  "summaryCounts": {
+    "totalChecks": 20,
+    "passed": 19,
+    "warnings": 1,
+    "failed": 0,
+    "p0Failures": 0
+  },
+  "identitySignals": {
+    "isHttps": true,
+    "hasEmailSignal": true,
+    "hasPhoneSignal": true,
+    "hasAddressSignal": true,
+    "hasContactPage": true,
+    "contactChannelsCount": 4,
+    "hasPlaceholderCopy": false
+  },
+  "catalogConsistency": {
+    "jsonLdPrice": 98,
+    "jsonLdCurrency": "USD",
+    "priceMatchesCatalog": true,
+    "currencyMatchesCatalog": true,
+    "availabilityMatchesCatalog": true
+  },
+  "crawlHygiene": {
+    "googlebotAllowed": true,
+    "googlebotImageAllowed": true,
+    "storebotGoogleAllowed": true
+  }
+}
+```
+
 ---
 
 ## CLI Utilities & Docker
@@ -265,7 +328,7 @@ Subscribe to any of our live Zyla APIs (`#15725`, `#15730`, `#15729`, `#15723`) 
 # Instant offline MCP handshake & schema self-test
 node src/cli.js --self-test
 
-# Print all 4 tool schemas
+# Print all 5 tool schemas
 node src/cli.js --list-tools
 node src/cli.js --list-tools --json
 
@@ -275,7 +338,8 @@ node src/cli.js --help
 # Run full built-in node:test verification suite (zero devDependencies)
 npm test
 
-# Run inside Docker (slim node:22-alpine image)
+# Run prebuilt GHCR image or build locally (slim node:22-alpine image)
+docker run -i --rm ghcr.io/azureskyproject/tlproject-intel-mcp:1.2.0
 docker build -t tlproject-intel-mcp .
 docker run -i --rm tlproject-intel-mcp
 ```
@@ -286,24 +350,28 @@ docker run -i --rm tlproject-intel-mcp
 
 ### Free Interactive Browser Tools
 - **TLProject Lab Free Web Tools Hub**: https://tlprojectlab.xyz/tools/
+- **Free GMC Compliance & Suspension Checker**: https://tlprojectlab.xyz/tools/gmc-compliance-checker/
 
 ### Apify Store Actors (Pay-Per-Event + Native Apify MCP)
 - **Shopify Store Intelligence**: https://apify.com/kinonotabi/shopify-store-intel
 - **WooCommerce Store Intelligence**: https://apify.com/kinonotabi/woo-store-intel
 - **Website SEO, Tech Stack & Leads Auditor**: https://apify.com/kinonotabi/site-seo-tech-intel
 - **Chrome Web Store Extension & Review Intelligence**: https://apify.com/kinonotabi/cws-extension-intel
+- **Google Merchant Center (GMC) Compliance & Suspension Auditor**: https://apify.com/kinonotabi/gmc-compliance-intel
 
 ### RapidAPI Hub (50 Free Requests/Month per API)
 - **Shopify Store Tech Stack & Pricing Intelligence**: https://rapidapi.com/%E5%87%89%E5%A4%8F/api/shopify-store-tech-stack-and-pricing-intelligence
 - **WooCommerce Store Tech Stack & Pricing Intelligence**: https://rapidapi.com/%E5%87%89%E5%A4%8F/api/woocommerce-store-tech-stack-and-pricing-intelligence
 - **Website SEO Tech Stack & Public Leads Audit**: https://rapidapi.com/%E5%87%89%E5%A4%8F/api/website-seo-tech-stack-and-public-leads-audit
 - **Chrome Web Store Extension & Review Intelligence**: https://rapidapi.com/%E5%87%89%E5%A4%8F/api/chrome-web-store-extension-and-review-intelligence
+- **GMC Compliance & Suspension Audit**: https://rapidapi.com/%E5%87%89%E5%A4%8F/api/gmc-compliance-and-suspension-audit
 
 ### Zyla API Hub & MCP
 - **Chrome Extension Store and Review Intelligence API (`#15725`)**: https://zylalabs.com/api-marketplace/other/chrome+extension+store+and+review+intelligence+api/15725
 - **WooCommerce Store Tech Stack and Pricing API (`#15730`)**: https://zylalabs.com/api-marketplace/other/woocommerce+store+tech+stack+and+pricing+api/15730
 - **Website SEO Tech Stack and Leads Audit API (`#15729`)**: https://zylalabs.com/api-marketplace/other/website+seo+tech+stack+and+leads+audit+api/15729
 - **Shopify Store Tech Stack and Pricing API (`#15723`)**: https://zylalabs.com/api-marketplace/other/shopify+store+tech+stack+and+pricing+api/15723
+- **GMC Compliance and Suspension Audit API (`#15843`)**: https://zylalabs.com/api-marketplace/other/gmc+compliance+and+suspension+audit+api/15843
 
 ### Chrome Extensions by TLProject Lab
 - **ReviewRadar AI** — Amazon, Etsy & Shopify Review Exporter + AI Defect Analyzer: [Chrome Web Store](https://chromewebstore.google.com/detail/jdanjneidfleaakcdpajooiomlkjojbl) · [Website](https://tlprojectlab.xyz/)

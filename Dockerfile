@@ -2,7 +2,7 @@
 FROM node:22-alpine
 
 LABEL org.opencontainers.image.title="tlproject-intel-mcp"
-LABEL org.opencontainers.image.description="Zero-config E-Commerce, SEO, Tech Stack & Chrome Web Store Intelligence MCP Server"
+LABEL org.opencontainers.image.description="Zero-config E-Commerce, SEO, GMC Compliance & Chrome Web Store Intelligence MCP Server"
 LABEL org.opencontainers.image.url="https://tlprojectlab.xyz/tools/"
 LABEL org.opencontainers.image.source="https://github.com/AzureSkyProject/tlproject-intel-mcp"
 LABEL org.opencontainers.image.licenses="MIT"

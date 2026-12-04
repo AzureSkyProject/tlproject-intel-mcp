@@ -8,11 +8,13 @@ import { fileURLToPath } from 'node:url';
 import {
   ConfigurationError,
   DEMO_BASE_URL,
+  PACKAGE_VERSION,
   resolveBackend,
 } from '../src/backends.js';
 import {
   PROTOCOL_VERSION,
   SERVER_INFO,
+  SERVER_VERSION,
   TOOL_DEFINITIONS,
   createMcpServer,
 } from '../src/server.js';
@@ -86,6 +88,9 @@ test('MCP lifecycle: initialize, notifications/initialized, ping, tools/list', a
   assert.equal(initRes.id, 1);
   assert.equal(initRes.result.protocolVersion, PROTOCOL_VERSION);
   assert.equal(initRes.result.protocolVersion, '2024-11-05');
+  assert.equal(PACKAGE_VERSION, '1.2.0');
+  assert.equal(SERVER_VERSION, '1.2.0');
+  assert.equal(SERVER_INFO.version, '1.2.0');
   assert.deepEqual(initRes.result.serverInfo, SERVER_INFO);
   assert.deepEqual(initRes.result.capabilities, { tools: { listChanged: false } });
   assert.match(initRes.result.instructions, /15 free lookups\/hour/i);
@@ -108,22 +113,26 @@ test('MCP lifecycle: initialize, notifications/initialized, ping, tools/list', a
     id: 2,
     method: 'tools/list',
   });
-  assert.equal(listRes.result.tools.length, 4);
+  assert.equal(listRes.result.tools.length, 5);
   const names = listRes.result.tools.map((t) => t.name);
   assert.deepEqual(names, [
     'analyze_shopify_store',
     'analyze_woocommerce_store',
     'audit_website_seo_tech',
     'analyze_chrome_extension',
+    'audit_gmc_compliance',
   ]);
   for (const tool of listRes.result.tools) {
     assert.equal(tool.inputSchema.type, 'object');
     assert.ok(Array.isArray(tool.inputSchema.required) && tool.inputSchema.required.length === 1);
     assert.equal(tool.annotations.readOnlyHint, true);
+    assert.equal(tool.annotations.destructiveHint, false);
+    assert.equal(tool.annotations.idempotentHint, true);
+    assert.equal(tool.annotations.openWorldHint, true);
   }
 });
 
-test('tools/call routes all 4 tools through Default Zero-Config Demo Mode', async () => {
+test('tools/call routes all 5 tools through Default Zero-Config Demo Mode', async () => {
   const { calls, fetchImpl } = createRecordingFetch((url) =>
     makeJsonResponse({ ok: true, sourceUrl: url, demoMode: true })
   );
@@ -150,6 +159,11 @@ test('tools/call routes all 4 tools through Default Zero-Config Demo Mode', asyn
       args: { idOrUrl: 'jdanjneidfleaakcdpajooiomlkjojbl', includeReviews: true },
       expectedUrl: `${DEMO_BASE_URL}/public/demo?tool=cws&target=jdanjneidfleaakcdpajooiomlkjojbl&includeReviews=true`,
     },
+    {
+      name: 'audit_gmc_compliance',
+      args: { url: 'allbirds.com' },
+      expectedUrl: `${DEMO_BASE_URL}/public/demo?tool=gmc&target=allbirds.com`,
+    },
   ];
 
   for (let i = 0; i < cases.length; i += 1) {
@@ -169,13 +183,14 @@ test('tools/call routes all 4 tools through Default Zero-Config Demo Mode', asyn
     assert.equal(payload.ok, true);
     assert.equal(payload._mcp.backend, 'demo');
     assert.equal(payload._mcp.tool, tc.name);
+    assert.equal(payload._mcp.version, '1.2.0');
     assert.ok(payload._mcp.upgrade.apify.startsWith('https://apify.com/kinonotabi/'));
     assert.ok(payload._mcp.upgrade.rapidapi.startsWith('https://rapidapi.com/'));
     assert.ok(payload._mcp.upgrade.zyla.startsWith('https://zylalabs.com/'));
   }
 });
 
-test('tools/call routes all 4 tools through RapidAPI Mode with exact hosts & headers', async () => {
+test('tools/call routes all 5 tools through RapidAPI Mode with exact hosts & headers', async () => {
   const { calls, fetchImpl } = createRecordingFetch((url) => makeJsonResponse({ ok: true, hit: url }));
   const server = createMcpServer({
     env: { RAPIDAPI_KEY: 'rapid-test-secret-key' },
@@ -211,6 +226,13 @@ test('tools/call routes all 4 tools through RapidAPI Mode with exact hosts & hea
       path: '/v1/cws/extension',
       mustContain: 'id=jdanjneidfleaakcdpajooiomlkjojbl&includeReviews=true',
     },
+    {
+      name: 'audit_gmc_compliance',
+      args: { url: 'allbirds.com' },
+      host: 'gmc-compliance-and-suspension-audit.p.rapidapi.com',
+      path: '/v1/gmc/audit',
+      mustContain: 'url=allbirds.com',
+    },
   ];
 
   for (let i = 0; i < cases.length; i += 1) {
@@ -230,7 +252,7 @@ test('tools/call routes all 4 tools through RapidAPI Mode with exact hosts & hea
   }
 });
 
-test('tools/call routes all 4 tools through Zyla API Hub Mode with Bearer auth and override support', async () => {
+test('tools/call routes all 5 tools through Zyla API Hub Mode with Bearer auth and override support', async () => {
   const { calls, fetchImpl } = createRecordingFetch((url) => makeJsonResponse({ ok: true, zylaUrl: url }));
   const server = createMcpServer({
     env: {
@@ -242,12 +264,17 @@ test('tools/call routes all 4 tools through Zyla API Hub Mode with Bearer auth a
 
   const cases = [
     { name: 'analyze_shopify_store', args: { url: 'allbirds.com' }, idMarker: '/15723/' },
-    { name: 'analyze_woocommerce_store', args: { url: 'offermanwoodshop.com' }, idMarker: '/15730/' },
-    { name: 'audit_website_seo_tech', args: { url: 'tlprojectlab.xyz' }, idMarker: '/15729/' },
+    { name: 'analyze_woocommerce_store', args: { url: 'offermanwoodshop.com' }, idMarker: '/15730/woocommerce+store+tech+stack+and+pricing+api/42733/' },
+    { name: 'audit_website_seo_tech', args: { url: 'tlprojectlab.xyz' }, idMarker: '/15729/website+seo+tech+stack+and+leads+audit+api/42734/' },
     {
       name: 'analyze_chrome_extension',
       args: { idOrUrl: 'jdanjneidfleaakcdpajooiomlkjojbl', includeReviews: false },
       idMarker: '/15725/custom/999/cws',
+    },
+    {
+      name: 'audit_gmc_compliance',
+      args: { url: 'allbirds.com' },
+      idMarker: '/15843/gmc+compliance+and+suspension+audit+api/43714/audit+store+for+gmc+compliance?url=allbirds.com',
     },
   ];
 
@@ -267,13 +294,18 @@ test('tools/call routes all 4 tools through Zyla API Hub Mode with Bearer auth a
   }
 });
 
-test('tools/call routes all 4 tools through Apify Mode and unwraps/merges dataset items', async () => {
+test('tools/call routes all 5 tools through Apify Mode and unwraps/merges dataset items', async () => {
   const { calls, fetchImpl } = createRecordingFetch((url) => {
     if (url.includes('cws-extension-intel')) {
       return makeJsonResponse([
         { recordType: 'extension', ok: true, extensionId: 'jdanjneidfleaakcdpajooiomlkjojbl', name: 'ReviewRadar AI' },
         { recordType: 'review', authorName: 'Alice', rating: 5, text: 'Awesome tool' },
         { recordType: 'review', authorName: 'Bob', rating: 4, text: 'Fast export' },
+      ]);
+    }
+    if (url.includes('gmc-compliance-intel')) {
+      return makeJsonResponse([
+        { recordType: 'gmc_audit', ok: true, domain: 'allbirds.com', gmcReadinessScore: 96, suspensionRisk: 'LOW' },
       ]);
     }
     return makeJsonResponse([{ ok: true, actorUrl: url }]);
@@ -318,6 +350,14 @@ test('tools/call routes all 4 tools through Apify Mode and unwraps/merges datase
         maxReviewsPerExtension: 10,
       },
     },
+    {
+      name: 'audit_gmc_compliance',
+      args: { url: 'allbirds.com' },
+      slug: 'gmc-compliance-intel',
+      expectedBody: {
+        urls: ['allbirds.com'],
+      },
+    },
   ];
 
   for (let i = 0; i < cases.length; i += 1) {
@@ -343,6 +383,10 @@ test('tools/call routes all 4 tools through Apify Mode and unwraps/merges datase
       assert.equal(parsed.name, 'ReviewRadar AI');
       assert.equal(parsed.reviewsCount, 2);
       assert.equal(parsed.reviews.length, 2);
+    } else if (tc.name === 'audit_gmc_compliance') {
+      assert.equal(parsed.ok, true);
+      assert.equal(parsed.gmcReadinessScore, 96);
+      assert.equal(parsed.suspensionRisk, 'LOW');
     } else {
       assert.equal(parsed.ok, true);
     }
@@ -401,12 +445,22 @@ test('error handling: unknown tool, invalid JSON, missing args, 429 rate-limit &
   assert.equal(missingId.result.isError, true);
   assert.match(missingId.result.content[0].text, /Missing required argument "idOrUrl"/i);
 
-  // 429 rate limit includes helpful upgrade links
+  // Missing required url for GMC compliance audit
+  const missingGmcUrl = await demoServer.handleMessage({
+    jsonrpc: '2.0',
+    id: 531,
+    method: 'tools/call',
+    params: { name: 'audit_gmc_compliance', arguments: {} },
+  });
+  assert.equal(missingGmcUrl.result.isError, true);
+  assert.match(missingGmcUrl.result.content[0].text, /Missing required argument "url"/i);
+
+  // 429 rate limit includes helpful upgrade links (including GMC compliance)
   const rateLimited = await demoServer.handleMessage({
     jsonrpc: '2.0',
     id: 54,
     method: 'tools/call',
-    params: { name: 'analyze_shopify_store', arguments: { url: 'ratelimit.test' } },
+    params: { name: 'audit_gmc_compliance', arguments: { url: 'ratelimit.test' } },
   });
   assert.equal(rateLimited.result.isError, true);
   const rlText = rateLimited.result.content[0].text;
@@ -415,7 +469,9 @@ test('error handling: unknown tool, invalid JSON, missing args, 429 rate-limit &
   assert.match(rlText, /APIFY_TOKEN/);
   assert.match(rlText, /RAPIDAPI_KEY/);
   assert.match(rlText, /ZYLA_API_KEY/);
-  assert.match(rlText, /apify\.com\/kinonotabi\/shopify-store-intel/);
+  assert.match(rlText, /apify\.com\/kinonotabi\/gmc-compliance-intel/);
+  assert.match(rlText, /gmc-compliance-and-suspension-audit/);
+  assert.match(rlText, /zylalabs\.com\/.*\/15843/);
 
   // 401 auth error must NEVER leak raw secret token
   const authServer = createMcpServer({ env: { APIFY_TOKEN: 'super_secret_do_not_leak' }, fetchImpl });
@@ -433,14 +489,17 @@ test('error handling: unknown tool, invalid JSON, missing args, 429 rate-limit &
 test('ecosystem manifests (package.json, server.json, glama.json, smithery.yaml, Dockerfile) are valid', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'tlproject-intel-mcp');
+  assert.equal(pkg.version, '1.2.0');
   assert.equal(pkg.dependencies, undefined);
   assert.equal(pkg.devDependencies, undefined);
   assert.equal(pkg.bin['tlproject-intel-mcp'], './src/cli.js');
 
   const serverJson = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'server.json'), 'utf8'));
+  assert.equal(serverJson.version, '1.2.0');
   assert.ok(serverJson.description.length <= 100, 'Official MCP Registry caps description at 100 chars');
+  assert.equal(serverJson.packages[0].identifier, 'ghcr.io/azureskyproject/tlproject-intel-mcp:1.2.0');
   assert.equal(serverJson.packages[0].transport.type, 'stdio');
-  assert.equal(serverJson._meta['io.modelcontextprotocol.registry/publisher-provided'].tools.length, 4);
+  assert.equal(serverJson._meta['io.modelcontextprotocol.registry/publisher-provided'].tools.length, 5);
 
   const glamaJson = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'glama.json'), 'utf8'));
   assert.equal(glamaJson.$schema, 'https://glama.ai/mcp/schemas/server.json');
@@ -478,8 +537,10 @@ test('CLI flags (--self-test, --list-tools --json, --help) and real child-proces
   });
   const selfTestJson = JSON.parse(selfTestOut);
   assert.equal(selfTestJson.ok, true);
+  assert.equal(selfTestJson.server, 'tlproject-intel-mcp@1.2.0');
   assert.equal(selfTestJson.protocolVersion, '2024-11-05');
-  assert.equal(selfTestJson.toolsCount, 4);
+  assert.equal(selfTestJson.toolsCount, 5);
+  assert.ok(selfTestJson.tools.includes('audit_gmc_compliance'));
 
   // 2. --list-tools --json
   const listToolsOut = await new Promise((resolve, reject) => {
@@ -582,7 +643,7 @@ test('CLI flags (--self-test, --list-tools --json, --help) and real child-proces
   assert.equal(received[1].id, 2);
   assert.deepEqual(received[1].result, {});
   assert.equal(received[2].id, 3);
-  assert.equal(received[2].result.tools.length, 4);
+  assert.equal(received[2].result.tools.length, 5);
   assert.equal(received[3].id, 4);
   assert.equal(received[3].error.code, -32602);
   assert.equal(received[4].id, 5);

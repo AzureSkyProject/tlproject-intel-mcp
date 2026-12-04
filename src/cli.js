@@ -24,11 +24,11 @@ function printHelp() {
 
   const lines = [
     `${PACKAGE_NAME} v${PACKAGE_VERSION} — Model Context Protocol (${PROTOCOL_VERSION}) Server`,
-    'Zero-config E-Commerce, Technical SEO, Tech Stack & Chrome Web Store Intelligence by TLProject Lab',
+    'Zero-config E-Commerce, Technical SEO, GMC Compliance & Chrome Web Store Intelligence by TLProject Lab',
     '',
     'USAGE:',
     '  tlproject-intel-mcp              Start stdio MCP server (for Claude Desktop, Cursor, Windsurf, Cline)',
-    '  tlproject-intel-mcp --list-tools List all 4 exposed MCP tools (add --json for raw JSON schemas)',
+    '  tlproject-intel-mcp --list-tools List all 5 exposed MCP tools (add --json for raw JSON schemas)',
     '  tlproject-intel-mcp --self-test  Run instant offline JSON-RPC handshake & schema self-test',
     '  tlproject-intel-mcp --version    Print version',
     '  tlproject-intel-mcp --help       Show this help text',
@@ -104,8 +104,8 @@ async function runSelfTest() {
     method: 'tools/list',
   });
   const tools = listRes?.result?.tools || [];
-  if (tools.length !== 4) {
-    throw new Error(`Expected 4 tools, found ${tools.length}`);
+  if (tools.length !== 5) {
+    throw new Error(`Expected 5 tools, found ${tools.length}`);
   }
 
   const resolved = server.getActiveBackend();

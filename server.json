@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.AzureSkyProject/tlproject-intel-mcp",
   "title": "TLProject Lab E-Commerce & Website Intelligence MCP",
-  "description": "Zero-config Shopify, WooCommerce, SEO/tech-stack & Chrome Web Store intelligence MCP server.",
-  "version": "1.1.0",
+  "description": "Zero-config Shopify, WooCommerce, SEO, GMC compliance & Chrome Web Store intelligence MCP server.",
+  "version": "1.2.0",
   "websiteUrl": "https://tlprojectlab.xyz/tools/",
   "repository": {
     "url": "https://github.com/AzureSkyProject/tlproject-intel-mcp",
@@ -18,7 +18,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/azureskyproject/tlproject-intel-mcp:1.1.0",
+      "identifier": "ghcr.io/azureskyproject/tlproject-intel-mcp:1.2.0",
       "transport": {
         "type": "stdio"
       },
@@ -31,13 +31,13 @@
         },
         {
           "name": "RAPIDAPI_KEY",
-          "description": "Optional. RapidAPI key to call TLProject Lab Shopify, WooCommerce, SEO & Chrome Web Store intelligence APIs.",
+          "description": "Optional. RapidAPI key to call TLProject Lab Shopify, WooCommerce, SEO, GMC Compliance & Chrome Web Store intelligence APIs.",
           "isRequired": false,
           "isSecret": true
         },
         {
           "name": "ZYLA_API_KEY",
-          "description": "Optional. Zyla API Hub Bearer key to call TLProject Lab Zyla APIs (#15723, #15725, #15729, #15730).",
+          "description": "Optional. Zyla API Hub Bearer key to call TLProject Lab Zyla APIs (#15723, #15725, #15729, #15730, #15843).",
           "isRequired": false,
           "isSecret": true
         },
@@ -70,6 +70,10 @@
         {
           "name": "analyze_chrome_extension",
           "description": "Chrome Web Store exact install count, rating, version, Manifest V2/V3 & permissions, Clone Opportunity Score, and optional public user reviews."
+        },
+        {
+          "name": "audit_gmc_compliance",
+          "description": "20-point Google Merchant Center (GMC) Misrepresentation & Shopping Feed readiness scanner across identity signals (zero PII), 4 mandatory policies, Product JSON-LD price parity, and Storebot-Google crawlability."
         }
       ]
     }

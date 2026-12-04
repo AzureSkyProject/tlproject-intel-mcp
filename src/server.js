@@ -15,14 +15,15 @@ import {
 } from './backends.js';
 
 export const PROTOCOL_VERSION = '2024-11-05';
+export const SERVER_VERSION = PACKAGE_VERSION;
 
 export const SERVER_INFO = Object.freeze({
   name: PACKAGE_NAME,
-  version: PACKAGE_VERSION,
+  version: SERVER_VERSION,
 });
 
 export const SERVER_INSTRUCTIONS =
-  'TLProject Lab E-Commerce, Technical SEO, Tech Stack & Chrome Web Store Intelligence tools. ' +
+  'TLProject Lab E-Commerce, Technical SEO, Tech Stack, Google Merchant Center (GMC) Compliance & Chrome Web Store Intelligence tools. ' +
   'Works zero-config out of the box (15 free lookups/hour per IP via public demo mode). ' +
   'Set APIFY_TOKEN, RAPIDAPI_KEY, or ZYLA_API_KEY for production quotas and unlimited volume.';
 
@@ -138,6 +139,29 @@ export const TOOL_DEFINITIONS = Object.freeze([
     },
     annotations: {
       title: 'Analyze Chrome Web Store Extension',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: 'audit_gmc_compliance',
+    description:
+      'Run a 20-point Google Merchant Center (GMC) Misrepresentation & Shopping Feed Readiness audit on any Shopify, WooCommerce, or custom e-commerce storefront: compute a 0-100 GMC Readiness Score & suspension risk tier (LOW/MODERATE/HIGH/CRITICAL), verify boolean business contact signals (zero PII exposed), inspect all 4 mandatory shopping policies (Refund window/method, Shipping timelines, Privacy, Terms), cross-check Product/Offer JSON-LD price/currency/availability against live catalog feeds, verify Storebot-Google & Googlebot-Image crawl access, and return a P0-P3 pre-appeal fix checklist.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: {
+          type: 'string',
+          description: 'Target e-commerce store domain or URL (e.g. "allbirds.com" or "https://gymshark.com").',
+        },
+      },
+      required: ['url'],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Audit GMC Misrepresentation & Feed Readiness',
       readOnlyHint: true,
       destructiveHint: false,
       idempotentHint: true,
